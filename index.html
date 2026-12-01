@@ -512,6 +512,18 @@ button.mode:focus-visible{outline:2px solid var(--a-acc);outline-offset:3px}
 .qb .cp{font-style:normal;font-size:9px;letter-spacing:.08em;color:var(--a-mut);margin-left:4px;text-transform:none}
 .qb.copied{border-color:var(--a-ok)}.qb.copied .cp{color:var(--a-ok)}
 .qb b{user-select:all}
+@media (max-width:760px){
+  .a-hero{height:auto;min-height:0;padding-top:max(250px,62vw);padding-bottom:74px}
+  .a-hero canvas{height:max(250px,62vw);top:46px}
+  .a-code{bottom:auto;height:max(270px,66vw)}
+  .a-bottom{position:relative;bottom:auto;padding-top:8px;gap:26px}
+  .cn,.a-hint2{display:none}
+  .a-intro h1{font-size:30px}
+  .a-logos{gap:12px 16px}
+}
+html,body{overflow-x:clip}
+#a{overflow-x:clip}
+@media (max-width:480px){.a-pill{display:none}.a-resume{margin-left:auto}}
 /* ================= B: Bento ================= */
 #b{background:var(--b-bg);color:var(--b-fg);font-family:Geist,system-ui,sans-serif;position:relative;overflow:hidden}
 #b::before{content:"";position:absolute;inset:0;background:radial-gradient(600px circle at var(--mx,70%) var(--my,20%),rgba(255,122,61,.14),transparent 60%);pointer-events:none}
@@ -854,8 +866,8 @@ based       India · remote</pre>
     function build(){
       w = cv.clientWidth; h = cv.clientHeight; cv.width = w*dpr; cv.height = h*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
       var o = document.createElement('canvas'); o.width = w; o.height = h; var oc = o.getContext('2d');
-      var fs = Math.min(w*0.17, h*0.26); oc.font = '700 '+fs+'px "Space Grotesk", sans-serif'; oc.textAlign='center'; oc.textBaseline='middle';
-      oc.fillStyle='#fff'; oc.fillText('RAZZOR', w/2, h*0.32);
+      var fs = w < 760 ? Math.min(w*0.19, h*0.4) : Math.min(w*0.17, h*0.26); oc.font = '700 '+fs+'px "Space Grotesk", sans-serif'; oc.textAlign='center'; oc.textBaseline='middle';
+      oc.fillStyle='#fff'; oc.fillText('RAZZOR', w/2, w < 760 ? h*0.5 : h*0.32);
       var d = oc.getImageData(0,0,w,h).data, step = w < 600 ? 4 : 5; pts = [];
       for (var y=0;y<h;y+=step) for (var x=0;x<w;x+=step) if (d[(y*w+x)*4+3] > 128) {
         var a = Math.random()*Math.PI*2, r = 200+Math.random()*700;
@@ -1116,7 +1128,9 @@ based       India · remote</pre>
 
     // About: the fingerprint scans as you scroll in, then the ID card unlocks; the bio types itself once
     fpP = 0; fpDraw(); setVer(false);
-    ScrollTrigger.create({trigger:'#aAbout', start:'top 75%', end:'center 50%', scrub:0.4, onUpdate:function(st2){ fpP = st2.progress; fpDraw(); setVer(st2.progress > 0.97); }});
+    var fpTw = {v:0};
+    ScrollTrigger.create({trigger:'#idStage', start:'top 80%', once:true, onEnter:function(){
+      gsap.to(fpTw, {v:1, duration:1.8, ease:'power1.inOut', onUpdate:function(){ fpP = fpTw.v; fpDraw(); }, onComplete:function(){ setVer(true); }}); }});
     var bio = document.getElementById('aBio'), bioHTML = bio.dataset.full || bio.innerHTML; bio.dataset.full = bioHTML;
     var typer = 0;
     ScrollTrigger.create({trigger:'#aAbout', start:'top 60%', once:true, onEnter:function(){
